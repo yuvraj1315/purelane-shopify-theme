@@ -1,0 +1,38 @@
+{% comment %}
+  Resolves and renders a product's merchandising badge.
+
+  Reads the custom.badge metafield (single line text, validated choice
+  list — see METAFIELDS.md) rather than pattern-matching tags, so the
+  displayed label always matches one of the four known values a merchant
+  picked from a controlled list in Admin.
+
+  Falls back to a "Sold out" badge when the product has no explicit badge
+  but is unavailable — this is the one piece of logic worth centralizing,
+  since both product-card-glass.liquid and any future PDP/quick-add
+  surface need the same fallback rule.
+
+  Accepts:
+  - product: {Object} Product Liquid object (required)
+  - override_label: {String} explicit label that wins over the metafield, for a
+    calling section that wants to force a specific badge (optional)
+
+  Usage:
+  {% render 'product-badge', product: product %}
+{% endcomment %}
+{%- liquid
+  assign label = override_label
+  assign style = 'accent'
+
+  if label == blank
+    assign badge_value = product.metafields.custom.badge.value
+    if badge_value != blank
+      assign label = badge_value
+    elsif product.available == false
+      assign label = 'products.product.sold_out' | t
+      assign style = 'sold-out'
+    endif
+  endif
+-%}
+{%- if label != blank -%}
+  {%- render 'badge-pill', label: label, style: style -%}
+{%- endif -%}

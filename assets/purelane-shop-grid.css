@@ -1,0 +1,28 @@
+/* =====================================================================
+   PURELANE — SHOP / PRODUCT GRID
+   Ports the prototype's .shelf grid exactly: 2 columns below 860px,
+   configurable columns above it via --pl-shop-cols (set inline from the
+   section's "Columns on larger screens" setting), 14px gap throughout.
+   Loaded only on pages that render this section.
+   ===================================================================== */
+
+.pl-shop {
+  padding: clamp(20px, 2.6vw, 30px) 0;
+}
+
+.pl-shelf {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+@media screen and (min-width: 860px) {
+  .pl-shelf {
+    grid-template-columns: repeat(var(--pl-shop-cols, 4), 1fr);
+  }
+}
+
+.pl-shop__empty {
+  text-align: center;
+  padding: 40px 0;
+}

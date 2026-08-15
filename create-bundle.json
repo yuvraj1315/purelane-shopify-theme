@@ -1,0 +1,54 @@
+{
+  "definition": {
+    "name": "Bundle tier",
+    "type": "bundle_tier",
+    "fieldDefinitions": [
+      {
+        "key": "title",
+        "name": "Title",
+        "type": "single_line_text_field"
+      },
+      {
+        "key": "description",
+        "name": "Description",
+        "type": "single_line_text_field"
+      },
+      {
+        "key": "product_count_label",
+        "name": "Product count label",
+        "type": "single_line_text_field"
+      },
+      {
+        "key": "bullets",
+        "name": "Bullets",
+        "type": "list.single_line_text_field"
+      },
+      {
+        "key": "component_products",
+        "name": "Component products",
+        "type": "list.product_reference"
+      },
+      {
+        "key": "linked_product",
+        "name": "Linked product",
+        "type": "product_reference",
+        "required": true
+      },
+      {
+        "key": "badge_label",
+        "name": "Badge label",
+        "type": "single_line_text_field"
+      },
+      {
+        "key": "cta_label",
+        "name": "CTA label",
+        "type": "single_line_text_field"
+      },
+      {
+        "key": "featured",
+        "name": "Featured",
+        "type": "boolean"
+      }
+    ]
+  }
+}

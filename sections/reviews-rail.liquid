@@ -1,0 +1,225 @@
+{% comment %}
+  Purelane Reviews Rail — a continuously auto-scrolling marquee of review
+  cards, each sourced from a `review` metaobject (see METAOBJECTS.md)
+  rather than hardcoded markup. Mirrors the Best-selling Combos / Bundle
+  tiers pattern: one repeatable block per card, each holding nothing but
+  a metaobject reference, so adding, removing, and reordering reviews is
+  native theme-editor block behaviour and never touches this file.
+
+  Motion is entirely CSS (purelane-reviews.css) — a track containing the
+  real review list plus one aria-hidden duplicate of it, looped with a
+  keyframe animation. The only JavaScript (reviews-marquee.js) is a
+  ~30-line pause/play toggle and a touch-hold pause; hover/keyboard-focus
+  pause and the reduced-motion fallback are pure CSS.
+{% endcomment %}
+{{ 'purelane-reviews.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign review_blocks = section.blocks | where: 'type', 'review'
+  assign marquee_speed = section.settings.marquee_speed | default: 5
+  assign duration = review_blocks.size | times: marquee_speed
+  assign duration = duration | at_least: marquee_speed
+-%}
+
+<section class="pl-section color-{{ section.settings.color_scheme }}">
+  <div class="page-width">
+    {%- render 'section-heading',
+      kicker: section.settings.kicker,
+      heading: section.settings.heading,
+      lede: section.settings.lede,
+      icon: 'star'
+    -%}
+
+    {%- if review_blocks.size > 0 -%}
+      {%- if section.settings.aggregate_rating_text != blank or section.settings.review_count_text != blank or section.settings.social_proof_text != blank -%}
+        <div class="pl-reviewrail__meta">
+          {%- if section.settings.aggregate_rating_text != blank -%}
+            <span class="pl-reviewrail__aggregate">{{ section.settings.aggregate_rating_text }}</span>
+          {%- endif -%}
+          {%- if section.settings.review_count_text != blank -%}
+            <span class="pl-reviewrail__count">{{ section.settings.review_count_text }}</span>
+          {%- endif -%}
+          {%- if section.settings.social_proof_text != blank -%}
+            <span class="pl-reviewrail__social-proof">{{ section.settings.social_proof_text }}</span>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      <reviews-marquee class="pl-reviewrail">
+        <div
+          class="pl-reviewrail__viewport"
+          role="region"
+          aria-label="{{ 'sections.reviews_rail.rail_label' | t }}"
+          tabindex="0"
+        >
+          <div class="pl-reviewrail__track" style="--pl-marquee-duration: {{ duration }}s;">
+            {%- for block in review_blocks -%}
+              {%- liquid
+                assign review = block.settings.review
+              -%}
+              {%- if review -%}
+                <div class="pl-reviewrail__item" {{ block.shopify_attributes }}>
+                  {%- render 'review-card',
+                    title: review.fields.title.value,
+                    author: review.fields.author.value,
+                    quote: review.fields.quote.value,
+                    rating: review.fields.rating.value,
+                    product: review.fields.product.value,
+                    verified: review.fields.verified.value
+                  -%}
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+
+            {%- comment -%}
+              Seamless-loop duplicate: identical content, hidden from
+              assistive tech and removed from the tab order (review-card's
+              `decorative` param drops its product link's tabindex), so a
+              screen reader or keyboard user only ever encounters each
+              review once.
+            {%- endcomment -%}
+            {%- for block in review_blocks -%}
+              {%- liquid
+                assign review = block.settings.review
+              -%}
+              {%- if review -%}
+                <div class="pl-reviewrail__item" aria-hidden="true">
+                  {%- render 'review-card',
+                    title: review.fields.title.value,
+                    author: review.fields.author.value,
+                    quote: review.fields.quote.value,
+                    rating: review.fields.rating.value,
+                    product: review.fields.product.value,
+                    verified: review.fields.verified.value,
+                    decorative: true
+                  -%}
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="pl-reviewrail__toggle"
+          data-marquee-toggle
+          aria-pressed="false"
+        >
+          <span class="pl-reviewrail__toggle-pause">{{ 'sections.reviews_rail.pause' | t }}</span>
+          <span class="pl-reviewrail__toggle-play">{{ 'sections.reviews_rail.play' | t }}</span>
+        </button>
+      </reviews-marquee>
+    {%- else -%}
+      <p class="pl-body-s pl-reviewrail__empty">
+        {{ 'sections.reviews_rail.no_reviews' | t }}
+      </p>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- if review_blocks.size > 0 -%}
+  <script src="{{ 'reviews-marquee.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Purelane Reviews Rail",
+  "tag": "section",
+  "class": "section-purelane-reviews-rail",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "Loved by customers"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "What people are saying"
+    },
+    {
+      "type": "text",
+      "id": "lede",
+      "label": "Description",
+      "default": "Real reviews from real cleaning routines."
+    },
+    {
+      "type": "header",
+      "content": "Social proof"
+    },
+    {
+      "type": "text",
+      "id": "aggregate_rating_text",
+      "label": "Aggregate rating text",
+      "info": "e.g. \"4.8 out of 5\"",
+      "default": "4.8 out of 5"
+    },
+    {
+      "type": "text",
+      "id": "review_count_text",
+      "label": "Review count text",
+      "info": "e.g. \"Based on 2,347 reviews\"",
+      "default": "Based on 2,347 reviews"
+    },
+    {
+      "type": "text",
+      "id": "social_proof_text",
+      "label": "Social proof text",
+      "info": "e.g. \"Trusted in 10,000+ homes across India\"",
+      "default": "Trusted in 10,000+ homes across India"
+    },
+    {
+      "type": "header",
+      "content": "Motion"
+    },
+    {
+      "type": "range",
+      "id": "marquee_speed",
+      "label": "Seconds per review",
+      "info": "Controls how fast the rail scrolls — higher is slower. Ignored when the visitor's device has reduced motion enabled.",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 5
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        {
+          "type": "metaobject",
+          "id": "review",
+          "label": "Review",
+          "info": "Pick an existing review, or create a new one from this picker — reviews also live under Settings > Custom data > Review.",
+          "metaobject_type": "review"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane Reviews Rail",
+      "blocks": [
+        { "type": "review" },
+        { "type": "review" },
+        { "type": "review" },
+        { "type": "review" }
+      ]
+    }
+  ]
+}
+{% endschema %}

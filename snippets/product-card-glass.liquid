@@ -1,0 +1,100 @@
+{% comment %}
+  Renders a single product card matching the prototype's .card/.shot/
+  .pill/.rate/.pr treatment exactly. Composes the snippets built in
+  earlier phases (badge, rating, price) rather than re-implementing that
+  markup locally.
+
+  The image and title are separate links (not one card-wide anchor) —
+  the prototype's flat mockup had no real navigation, but a real
+  add-to-cart <button> cannot be nested inside an <a> (invalid HTML:
+  interactive content cannot contain interactive content), so a working
+  add-to-cart form and a working product link cannot share one wrapping
+  anchor. This is the correctness fix that split makes necessary, not a
+  visual redesign — the image and title were always immediately adjacent
+  in the original layout.
+
+  Accepts:
+  - product: {Object} Product Liquid object (required)
+  - badge_label: {String} explicit badge text that overrides the product's
+    custom.badge metafield — most callers should leave this blank and let
+    product-badge.liquid resolve it from real product data (optional)
+  - image_sizes: {String} sizes attribute for the product image (optional)
+  - priority: {Boolean} eager-load this card's image — use only for
+    above-the-fold cards (optional)
+  - extra_class: {String} additional class(es) added to the card root,
+    e.g. scroll-reveal classes from the calling section (optional)
+  - cascade: {Boolean} adds data-cascade for Dawn's staggered scroll-reveal
+    timing — pass true when rendering a grid of these (optional)
+
+  Usage:
+  {% render 'product-card-glass', product: product %}
+{% endcomment %}
+{%- if product and product != empty -%}
+  {%- liquid
+    assign img = product.featured_image
+    assign variant_for_cart = product.selected_or_first_available_variant
+    assign sizes = image_sizes | default: '(min-width: 990px) 23vw, (min-width: 750px) 31vw, 44vw'
+  -%}
+  <article
+    class="pl-glass pl-card pl-shop-card{% if extra_class %} {{ extra_class }}{% endif %}"
+    {% if cascade %}data-cascade{% endif %}
+  >
+    <a href="{{ product.url }}" class="pl-shop-card__media-link" aria-hidden="true" tabindex="-1">
+      <div class="pl-shot">
+        {%- liquid
+          capture badge_markup
+            render 'product-badge', product: product, override_label: badge_label
+          endcapture
+        -%}
+        {%- if badge_markup != blank -%}
+          <div class="pl-shot__badge">{{ badge_markup }}</div>
+        {%- endif -%}
+
+        {%- if img -%}
+          <img
+            src="{{ img | image_url: width: 300 }}"
+            srcset="{{ img | image_url: width: 200 }} 200w, {{ img | image_url: width: 300 }} 300w, {{ img | image_url: width: 450 }} 450w"
+            sizes="{{ sizes }}"
+            alt=""
+            width="{{ img.width }}"
+            height="{{ img.height }}"
+            loading="{% if priority %}eager{% else %}lazy{% endif %}"
+            {% if priority %}fetchpriority="high"{% endif %}
+            class="pl-shot__img"
+          >
+        {%- else -%}
+          <span class="pl-shot__placeholder" aria-hidden="true">
+            {%- render 'icon-svg', icon: 'plant' -%}
+          </span>
+        {%- endif -%}
+      </div>
+    </a>
+
+    <h3 class="pl-shop-card__title">
+      <a href="{{ product.url }}">{{ product.title }}</a>
+    </h3>
+
+    {%- render 'rating-stars', product: product -%}
+
+    {%- render 'purelane-price', product: product, variant: 'inline' -%}
+
+    {%- render 'feature-labels', product: product -%}
+
+    {%- form 'product', product, class: 'pl-shop-card__form' -%}
+      <input type="hidden" name="id" value="{{ variant_for_cart.id }}">
+      <button
+        type="submit"
+        class="pl-btn pl-btn-ghost pl-btn-sm pl-btn-block"
+        {% if variant_for_cart == nil or product.available == false %}
+          disabled="disabled" aria-disabled="true"
+        {% endif %}
+      >
+        {%- if product.available == false -%}
+          {{ 'products.product.sold_out' | t }}
+        {%- else -%}
+          {{ 'products.product.add_to_cart' | t }}
+        {%- endif -%}
+      </button>
+    {%- endform -%}
+  </article>
+{%- endif -%}

@@ -1,0 +1,31 @@
+mutation CreateStarterCombo {
+  metaobjectCreate(
+    metaobject: {
+      type: "combo_bundle"
+      handle: "starter-cleaning-essentials"
+      fields: [
+        { key: "title", value: "Starter cleaning essentials" }
+        { key: "description", value: "Dish wash and kitchen degreaser, together in one bundle." }
+        { key: "component_products", value: "[\"gid://shopify/Product/9413634064638\",\"gid://shopify/Product/9413634097406\"]" }
+        { key: "linked_product", value: "gid://shopify/Product/9413634425086" }
+        { key: "cta_label", value: "Shop bundle" }
+        { key: "featured", value: "false" }
+      ]
+    }
+  ) {
+    metaobject {
+      id
+      handle
+      type
+      fields {
+        key
+        value
+      }
+    }
+    userErrors {
+      field
+      message
+      code
+    }
+  }
+}

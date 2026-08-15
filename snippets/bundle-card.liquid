@@ -1,0 +1,115 @@
+{% comment %}
+  Renders a Bundle tier card — the stacked-thumbnail circular overlap
+  presentation used by the Bundle tiers section (distinct from the
+  Best-selling Combos' tray-with-captions card in combo-card.liquid; see
+  that snippet's comment for why they're deliberately separate).
+
+  Takes plain values, not a metaobject object — so a future change to the
+  bundle_tier metaobject schema only touches sections/bundle-tiers.liquid,
+  not this shared card markup (same decoupling principle used by
+  combo-card.liquid / review-card.liquid).
+
+  Pricing is never passed in as a number: it always comes from
+  `linked_product` (the real Shopify product — a native fixed Bundle
+  product — that this tier represents), via purelane-price, so the
+  price/compare-at/savings shown here can never drift from what the
+  customer is actually charged at checkout.
+
+  Accepts:
+  - title: {String} card title (required)
+  - supporting_text: {String} short caps line under the title, e.g. "Any 3 products" (optional)
+  - description: {String} short supporting sentence (optional)
+  - bullets: {Array} feature bullet strings (optional)
+  - component_products: {Array} Product objects for the stacked thumbnail row — missing images fall back to a plain tile (optional)
+  - linked_product: {Object} the real product this card sells — drives price/compare/savings and the CTA link (required for price display)
+  - cta_label: {String} button label — default "View bundle"
+  - badge_label: {String} corner badge, e.g. "Most popular" (optional)
+  - featured: {Boolean} hero/featured treatment — bolder border/shadow and a filled CTA (optional)
+
+  Usage:
+  {% render 'bundle-card',
+    title: 'Starter',
+    supporting_text: 'Any 2 products',
+    description: 'Pick any two essentials and save.',
+    bullets: bullet_list,
+    component_products: products,
+    linked_product: bundle_product,
+    badge_label: 'Most popular',
+    featured: true
+  %}
+{% endcomment %}
+{%- liquid
+  assign cta_label = cta_label | default: 'View bundle'
+  assign cta_style = 'ghost'
+  if featured
+    assign cta_style = 'primary'
+  endif
+-%}
+{%- if title != blank and linked_product -%}
+  <article class="pl-card pl-glass pl-bundle-card{% if featured %} pl-bundle-card--featured{% endif %}">
+    {%- if badge_label != blank -%}
+      <div class="pl-bundle-card__badge">
+        {%- render 'badge-pill', label: badge_label -%}
+      </div>
+    {%- endif -%}
+
+    {%- if component_products.size > 0 -%}
+      <div class="pl-bundle-card__stack" aria-hidden="true">
+        {%- for item in component_products limit: 5 -%}
+          {%- liquid
+            assign item_img = item.featured_image
+          -%}
+          {%- if item_img -%}
+            <img
+              src="{{ item_img | image_url: width: 124 }}"
+              width="62"
+              height="62"
+              alt=""
+              loading="lazy"
+              class="pl-bundle-card__stack-img"
+            >
+          {%- else -%}
+            <span class="pl-bundle-card__stack-img pl-bundle-card__stack-img--fallback">
+              {%- render 'icon-svg', icon: 'plant' -%}
+            </span>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <h3 class="pl-d3 pl-bundle-card__title">{{ title }}</h3>
+
+    {%- if supporting_text != blank -%}
+      <div class="pl-bundle-card__supporting">{{ supporting_text }}</div>
+    {%- endif -%}
+
+    {%- if description != blank -%}
+      <p class="pl-body-s pl-bundle-card__description">{{ description }}</p>
+    {%- endif -%}
+
+    {%- if bullets.size > 0 -%}
+      <ul class="pl-bundle-card__bullets">
+        {%- for bullet in bullets -%}
+          {%- if bullet != blank -%}
+            <li>
+              {%- render 'icon-svg', icon: 'checkmark' -%}
+              <span>{{ bullet }}</span>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- if linked_product -%}
+      {%- render 'purelane-price', product: linked_product -%}
+    {%- endif -%}
+
+    {%- render 'button',
+      label: cta_label,
+      url: linked_product.url,
+      style: cta_style,
+      size: 'sm',
+      full_width: true
+    -%}
+  </article>
+{%- endif -%}

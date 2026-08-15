@@ -1,0 +1,49 @@
+mutation {
+  metaobjectCreate(
+    metaobject: {
+      type: "combo_bundle"
+      handle: "kitchen-essentials"
+      fields: [
+        {
+          key: "title"
+          value: "Kitchen essentials"
+        }
+        {
+          key: "linked_product"
+          value: "gid://shopify/Product/9413634392318"
+        }
+        {
+          key: "description"
+          value: "Everything for a sparkling kitchen, no need to pick separately."
+        }
+        {
+          key: "badge_label"
+          value: "Most popular"
+        }
+        {
+          key: "cta_label"
+          value: "Shop bundle"
+        }
+        {
+          key: "featured"
+          value: "true"
+        }
+      ]
+    }
+  ) {
+    metaobject {
+      id
+      type
+      handle
+      fields {
+        key
+        value
+      }
+    }
+    userErrors {
+      field
+      message
+      code
+    }
+  }
+}

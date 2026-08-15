@@ -1,0 +1,53 @@
+{% comment %}
+  Renders Purelane's brand-level CSS custom properties from theme settings.
+
+  These are DERIVED from merchant-editable settings (Theme Settings > Purelane
+  brand), not hardcoded values — this is the single source of truth every
+  Purelane section/snippet/asset should reference via var(--purelane-*).
+
+  Colors, text, and button roles already come from Dawn's native
+  `color_scheme_group` system (--color-background, --color-foreground,
+  --color-button, etc., set in layout/theme.liquid) and are intentionally
+  NOT duplicated here. This snippet only covers the extra brand tokens Dawn's
+  color scheme roles don't have a slot for.
+
+  Usage (rendered once, in layout/theme.liquid, inside <head>):
+  {% render 'purelane-theme-variables' %}
+{% endcomment %}
+{%- style -%}
+  :root {
+    /* Primary button / CTA gradient — matches the prototype's resolved
+       button styling exactly (a distinct teal pairing, not the accent
+       gold — confirmed against the prototype's winning CSS cascade). */
+    --purelane-primary: {{ settings.purelane_primary.red }}, {{ settings.purelane_primary.green }}, {{ settings.purelane_primary.blue }};
+    --purelane-primary-2: {{ settings.purelane_primary_2.red }}, {{ settings.purelane_primary_2.green }}, {{ settings.purelane_primary_2.blue }};
+
+    /* Accent colors (savings badges, ratings, icons, highlighted text) */
+    --purelane-accent: {{ settings.purelane_accent.red }}, {{ settings.purelane_accent.green }}, {{ settings.purelane_accent.blue }};
+    --purelane-accent-2: {{ settings.purelane_accent_2.red }}, {{ settings.purelane_accent_2.green }}, {{ settings.purelane_accent_2.blue }};
+    --purelane-leaf: {{ settings.purelane_leaf.red }}, {{ settings.purelane_leaf.green }}, {{ settings.purelane_leaf.blue }};
+
+    /* Glass panel system */
+    --purelane-glass-tint: {{ settings.purelane_glass_tint.red }}, {{ settings.purelane_glass_tint.green }}, {{ settings.purelane_glass_tint.blue }};
+    --purelane-glass-blur: {{ settings.purelane_glass_blur | default: 20 }}px;
+    --purelane-radius: {{ settings.purelane_radius | default: 26 }}px;
+    --purelane-radius-sm: {{ settings.purelane_radius | default: 26 | times: 0.6 | round: 0 }}px;
+
+    /* Layout rhythm — consolidated to Dawn's own breakpoint pair (750px / 990px)
+       rather than the prototype's 15+ ad hoc breakpoints */
+    --purelane-section-spacing: 34px;
+  }
+
+  @media screen and (max-width: 749px) {
+    :root {
+      --purelane-section-spacing: 22px;
+    }
+  }
+
+  {%- comment -%}
+    Reduced-motion is handled per-rule in purelane-base.css and via Dawn's own
+    `settings.animations_reveal_on_scroll` gate — no motion-specific variables
+    are needed here, kept as a single source of truth in one place rather than
+    split across a CSS variable AND a media query.
+  {%- endcomment -%}
+{%- endstyle -%}

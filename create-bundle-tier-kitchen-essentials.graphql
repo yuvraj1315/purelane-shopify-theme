@@ -1,0 +1,32 @@
+mutation CreateKitchenEssentialsTier {
+  metaobjectCreate(
+    metaobject: {
+      type: "bundle_tier"
+      handle: "kitchen-essentials-tier"
+      fields: [
+        { key: "title", value: "Kitchen essentials" }
+        { key: "product_count_label", value: "Any 3 products" }
+        { key: "component_products", value: "[\"gid://shopify/Product/9413634064638\",\"gid://shopify/Product/9413634097406\",\"gid://shopify/Product/9413634326782\"]" }
+        { key: "linked_product", value: "gid://shopify/Product/9413634392318" }
+        { key: "badge_label", value: "Most popular" }
+        { key: "cta_label", value: "Shop bundle" }
+        { key: "featured", value: "true" }
+      ]
+    }
+  ) {
+    metaobject {
+      id
+      handle
+      type
+      fields {
+        key
+        value
+      }
+    }
+    userErrors {
+      field
+      message
+      code
+    }
+  }
+}

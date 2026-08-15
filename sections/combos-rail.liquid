@@ -1,0 +1,146 @@
+{% comment %}
+  Purelane Best-selling Combos — ports the prototype's .comborail
+  horizontal scroll-snap rail exactly, with every combo's content sourced
+  from a `combo_bundle` metaobject (see METAOBJECTS.md) rather than
+  hardcoded markup. See the accompanying explanation for exactly how
+  combo data is stored and edited.
+{% endcomment %}
+{{ 'purelane-combos.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign reveal_class = ''
+  if settings.animations_reveal_on_scroll
+    assign reveal_class = ' scroll-trigger animate--slide-in'
+  endif
+
+  assign combo_blocks = section.blocks | where: 'type', 'combo'
+-%}
+
+<section class="pl-section color-{{ section.settings.color_scheme }}">
+  <div class="page-width">
+    {%- render 'section-heading',
+      kicker: section.settings.kicker,
+      heading: section.settings.heading,
+      lede: section.settings.lede,
+      icon: 'plant'
+    -%}
+
+    {%- if combo_blocks.size > 0 -%}
+      <div class="pl-comborail{{ reveal_class }}" role="region" aria-label="{{ 'sections.combos_rail.rail_label' | t }}" tabindex="0">
+        {%- for block in combo_blocks -%}
+          {%- liquid
+            assign combo = block.settings.combo
+          -%}
+          <!-- COMBO_DEBUG block_id={{ block.id }} status={% if combo %}RESOLVED{% else %}NOT_RESOLVED{% endif %} combo_id={{ combo.id }} combo_type={{ combo.type }} title={{ combo.fields.title.value }} linked_product={{ combo.fields.linked_product.value }} -->
+          <!-- COMBO_DEBUG block_id={{ block.id }} status={% if combo %}RESOLVED{% else %}NOT_RESOLVED{% endif %} combo_id={{ combo.system.id }} combo_type={{ combo.system.type }} combo_handle={{ combo.system.handle }} title={{ combo.title.value }} linked_product={{ combo.linked_product.value }} -->
+          {%- if combo -%}
+            <div class="pl-comborail__item" {{ block.shopify_attributes }}>
+              {%- render 'combo-card',
+                title: combo.fields.title.value,
+                description: combo.fields.description.value,
+                component_products: combo.fields.component_products.value,
+                linked_product: combo.fields.linked_product.value,
+                badge_label: combo.fields.badge_label.value,
+                savings_override_text: combo.fields.savings_override_text.value,
+                cta_label: combo.fields.cta_label.value,
+                featured: combo.fields.featured.value,
+                title: combo.title.value,
+                description: combo.description.value,
+                component_products: combo.component_products.value,
+                linked_product: combo.linked_product.value,
+                badge_label: combo.badge_label.value,
+                savings_override_text: combo.savings_override_text.value,
+                cta_label: combo.cta_label.value,
+                featured: combo.featured.value,
+                fine_print: section.settings.fine_print
+              -%}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      <div class="pl-swipecue" aria-hidden="true">
+        {%- render 'icon-svg', icon: 'arrow' -%}
+        {{ 'sections.combos_rail.swipe_hint' | t }}
+      </div>
+    {%- else -%}
+      <p class="pl-body-s pl-comborail__empty">
+        {{ 'sections.combos_rail.no_combos' | t }}
+      </p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Best-selling Combos",
+  "tag": "section",
+  "class": "section-purelane-combos",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "Pre-built to save you money"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Best selling combos"
+    },
+    {
+      "type": "text",
+      "id": "lede",
+      "label": "Description",
+      "default": "Swipe through the boxes people order most. Each one is already priced below buying the same products on their own."
+    },
+    {
+      "type": "header",
+      "content": "Combo cards"
+    },
+    {
+      "type": "text",
+      "id": "fine_print",
+      "label": "Fine print",
+      "info": "Shown on every combo card below the price, e.g. tax/shipping policy. Leave blank to omit.",
+      "default": "Inclusive of all taxes · COD available"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "combo",
+      "name": "Combo",
+      "settings": [
+        {
+          "type": "metaobject",
+          "id": "combo",
+          "label": "Combo",
+          "info": "Pick an existing combo, or create a new one from this picker — combos also live under Settings > Custom data > Combo bundle.",
+          "metaobject_type": "combo_bundle"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Best-selling Combos",
+      "blocks": [
+        { "type": "combo" },
+        { "type": "combo" },
+        { "type": "combo" }
+      ]
+    }
+  ]
+}
+{% endschema %}

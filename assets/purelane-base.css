@@ -1,0 +1,706 @@
+/* =====================================================================
+   PURELANE — BASE
+   Shared type scale, glass-panel system, buttons, and dividers used by
+   every Purelane section. Loaded once, site-wide, from layout/theme.liquid.
+
+   Conventions:
+   - Colors/text/buttons come from Dawn's native color-scheme variables
+     (--color-background, --color-foreground, --color-button, etc.) so
+     sections stay themeable through Dawn's own Color scheme settings.
+   - Purelane-only accents (savings badges, glass tint/blur, radius) come
+     from --purelane-* variables, set in snippets/purelane-theme-variables.liquid
+     from Theme Settings > Purelane brand.
+   - Breakpoints are Dawn's own pair (750px tablet, 990px desktop) rather
+     than the prototype's 15+ ad hoc breakpoints — see the prototype audit
+     for the full list that was consolidated down to these two.
+   - No resets, focus-visible, or box-sizing rules here — assets/base.css
+     already covers those for the whole theme; duplicating them here would
+     just be dead weight competing with Dawn's own cascade.
+   ===================================================================== */
+
+/* ---------- Type scale ---------- */
+/* Maps the prototype's .d1–.d4 / .kicker / .lede / .body-s classes onto
+   Dawn's font-family variables so a merchant's Typography settings
+   (font pickers, heading/body scale sliders) still apply. */
+
+.pl-d1,
+.pl-d2,
+.pl-d3,
+.pl-d4 {
+  font-family: var(--font-heading-family);
+  font-style: var(--font-heading-style);
+  text-transform: uppercase;
+  letter-spacing: -0.018em;
+  font-weight: 800;
+  line-height: 0.87;
+  color: rgb(var(--color-foreground));
+  margin: 0;
+}
+
+.pl-d1 {
+  font-size: clamp(3rem, 8.6vw, 7rem);
+}
+
+.pl-d2 {
+  font-size: clamp(1.875rem, 4.6vw, 3.375rem);
+  line-height: 0.94;
+}
+
+.pl-d3 {
+  font-size: clamp(1.3125rem, 2.5vw, 1.875rem);
+  line-height: 1.04;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.pl-d4 {
+  font-size: clamp(1rem, 1.6vw, 1.1875rem);
+  line-height: 1.14;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+}
+
+.pl-lime,
+.pl-accent-text {
+  color: rgb(var(--purelane-accent));
+}
+
+.pl-lede {
+  font-family: var(--font-body-family);
+  font-size: clamp(0.9375rem, 1.35vw, 1.09375rem);
+  color: rgba(var(--color-foreground), 0.78);
+  max-width: 44ch;
+  margin: 0;
+}
+
+.pl-body-s {
+  font-family: var(--font-body-family);
+  font-size: 0.90625rem;
+  color: rgba(var(--color-foreground), 0.78);
+  line-height: 1.66;
+  margin: 0;
+}
+
+.pl-kicker {
+  font-family: var(--font-body-family);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(var(--color-foreground), 0.56);
+}
+
+/* ---------- Divider rule (kicker line + leaf icon + line) ---------- */
+
+.pl-rule {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 0 0 20px;
+  max-width: 270px;
+}
+
+.pl-rule i {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, rgba(var(--color-foreground), 0.3), transparent);
+}
+
+.pl-rule svg,
+.pl-rule .icon {
+  width: 16px;
+  height: 16px;
+  color: rgb(var(--purelane-accent));
+  flex: 0 0 auto;
+}
+
+.pl-rule--center {
+  margin: 0 auto;
+  justify-content: center;
+  max-width: 240px;
+}
+
+.pl-rule--center i:first-child {
+  background: linear-gradient(90deg, transparent, rgba(var(--color-foreground), 0.3));
+}
+
+/* ---------- Glass panel system ---------- */
+/* .pl-glass = primary panel (nav, section shells, cards)
+   .pl-glass-2 = secondary/nested panel (price tags, product tiles) */
+
+.pl-glass,
+.pl-glass-2 {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--purelane-radius);
+  border: 1px solid rgba(var(--purelane-glass-tint), 0.16);
+}
+
+.pl-glass {
+  background: linear-gradient(
+    158deg,
+    rgba(var(--purelane-glass-tint), 0.16),
+    rgba(var(--color-background), 0.86) 58%,
+    rgba(var(--purelane-glass-tint), 0.1)
+  );
+  backdrop-filter: blur(var(--purelane-glass-blur)) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--purelane-glass-blur)) saturate(150%);
+  box-shadow:
+    0 22px 54px rgba(var(--color-shadow), 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.pl-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.5),
+    transparent 32%,
+    transparent 74%,
+    rgba(var(--purelane-accent), 0.06)
+  );
+}
+
+.pl-glass-2 {
+  border-radius: var(--purelane-radius-sm);
+  background: linear-gradient(158deg, rgba(255, 255, 255, 0.66), rgba(var(--purelane-glass-tint), 0.42));
+  backdrop-filter: blur(calc(var(--purelane-glass-blur) * 0.75)) saturate(135%);
+  -webkit-backdrop-filter: blur(calc(var(--purelane-glass-blur) * 0.75)) saturate(135%);
+  box-shadow:
+    0 16px 38px rgba(var(--color-shadow), 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+@media screen and (max-width: 749px) {
+  .pl-glass {
+    backdrop-filter: blur(calc(var(--purelane-glass-blur) * 0.8)) saturate(140%);
+    -webkit-backdrop-filter: blur(calc(var(--purelane-glass-blur) * 0.8)) saturate(140%);
+  }
+
+  .pl-glass-2 {
+    backdrop-filter: blur(calc(var(--purelane-glass-blur) * 0.5)) saturate(130%);
+    -webkit-backdrop-filter: blur(calc(var(--purelane-glass-blur) * 0.5)) saturate(130%);
+  }
+}
+
+/* Reduced motion / low-power consideration: backdrop-filter itself has no
+   motion, so prefers-reduced-motion doesn't apply here — this is a
+   performance, not an animation, concern (see prototype audit item M). */
+
+/* ---------- Buttons ---------- */
+/* Namespaced .pl-btn rather than overriding Dawn's own .button, so a
+   Purelane section can opt into either system deliberately. */
+
+.pl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-family: var(--font-body-family);
+  font-size: 0.78125rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    background 0.35s ease;
+}
+
+.pl-btn svg,
+.pl-btn .icon {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+
+.pl-btn-primary {
+  background: linear-gradient(135deg, rgb(var(--purelane-primary)), rgb(var(--purelane-primary-2)));
+  color: rgb(var(--color-button-text));
+  box-shadow: 0 12px 26px rgba(var(--purelane-primary), 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.pl-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 36px rgba(var(--purelane-primary), 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.pl-btn-ghost {
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid rgba(var(--color-foreground), 0.22);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: rgb(var(--purelane-primary-2));
+}
+
+.pl-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.9);
+  transform: translateY(-2px);
+}
+
+.pl-btn-sm {
+  height: 38px;
+  padding: 0 18px;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+}
+
+.pl-btn-block {
+  width: 100%;
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-btn,
+  .pl-btn-primary,
+  .pl-btn-ghost {
+    transition-duration: 0.01ms !important;
+  }
+
+  .pl-btn-primary:hover,
+  .pl-btn-ghost:hover {
+    transform: none;
+  }
+}
+
+/* ---------- Section shell ---------- */
+
+.pl-section {
+  position: relative;
+  padding: var(--purelane-section-spacing) 0;
+}
+
+.pl-section-pad {
+  padding: clamp(22px, 3.4vw, 40px);
+}
+
+.pl-panel-head {
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+.pl-panel-head .pl-d2 {
+  margin-bottom: 12px;
+}
+
+/* ---------- Savings / discount badge ---------- */
+/* Used by snippets/purelane-price.liquid — kept here since it's a shared
+   visual primitive, not price-calculation logic. */
+
+.pl-savings-badge {
+  display: inline-block;
+  font-family: var(--font-body-family);
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(var(--purelane-accent-2), 0.16);
+  border: 1px solid rgba(var(--purelane-accent-2), 0.36);
+  color: rgb(var(--purelane-leaf));
+}
+
+.pl-savings-inline {
+  font-style: normal;
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(var(--purelane-accent));
+}
+
+/* ---------- Visually-hidden utility ---------- */
+/* Dawn already ships .visually-hidden in base.css — intentionally not
+   redefined here; use Dawn's class directly. */
+
+/* ---------- Card shell ---------- */
+/* Shared hover-lift + padding rhythm for every card type built from
+   snippets (product, bundle, review) — see prototype audit, Component
+   architecture: all three share the same underlying card shell. */
+
+.pl-card {
+  display: block;
+  padding: 16px;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.pl-card:hover {
+  transform: translateY(-5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-card {
+    transition-duration: 0.01ms !important;
+  }
+
+  .pl-card:hover {
+    transform: none;
+  }
+}
+
+/* ---------- Product media (aspect-ratio box, CLS-safe) ---------- */
+
+.pl-media {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--purelane-radius-sm);
+  background: rgba(var(--purelane-glass-tint), 0.3);
+}
+
+.pl-media--square {
+  aspect-ratio: 1 / 1;
+}
+
+.pl-media--portrait {
+  aspect-ratio: 4 / 5;
+}
+
+.pl-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.pl-media__placeholder {
+  width: 100%;
+  height: 100%;
+  background: rgba(var(--purelane-glass-tint), 0.5);
+}
+
+/* ---------- Shop grid product card ---------- */
+/* Matches the prototype's .card/.shot/.pill/.rate/.pr exactly — a fixed-
+   height "tray" with the product image centered and height-constrained
+   (not a full-bleed aspect-ratio crop), a pill badge in the corner, and
+   price/CTA pinned to the card's bottom via margin-top:auto. */
+
+.pl-shop-card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.pl-shop-card__media-link {
+  display: block;
+}
+
+.pl-shot {
+  height: 150px;
+  border-radius: 14px;
+  margin-bottom: 14px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.6), rgba(var(--purelane-glass-tint), 0.42));
+  border: 1px solid rgba(var(--color-foreground), 0.1);
+}
+
+.pl-shot__img {
+  height: 122px;
+  width: auto;
+  max-width: 84%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 13px rgba(var(--purelane-primary-2), 0.13));
+}
+
+.pl-shot__placeholder {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: rgba(var(--color-foreground), 0.28);
+}
+
+.pl-shot__placeholder svg,
+.pl-shot__placeholder .icon {
+  width: 30px;
+  height: 30px;
+}
+
+.pl-shot__badge {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  z-index: 2;
+}
+
+.pl-shop-card__title {
+  margin: 0 0 7px;
+}
+
+.pl-shop-card__title a {
+  font-family: var(--font-heading-family);
+  font-size: 0.84375rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: rgb(var(--color-foreground));
+  line-height: 1.2;
+  text-decoration: none;
+  overflow-wrap: break-word;
+}
+
+.pl-shop-card__title a:hover {
+  text-decoration: underline;
+}
+
+.pl-shop-card .pl-price-row {
+  margin-top: auto;
+  margin-bottom: 12px;
+}
+
+.pl-shop-card .pl-rating-row {
+  margin-bottom: 10px;
+}
+
+.pl-shop-card .price__regular .price-item--regular,
+.pl-shop-card .price__sale .price-item--sale {
+  font-family: var(--font-heading-family);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: rgb(var(--color-foreground));
+}
+
+.pl-shop-card s.price-item--regular {
+  font-size: 0.75rem;
+  color: rgba(var(--color-foreground), 0.5);
+}
+
+.pl-shop-card__form {
+  margin-top: 0;
+}
+
+@media screen and (max-width: 760px) {
+  .pl-shot {
+    height: 126px;
+  }
+
+  .pl-shot__img {
+    height: 108px;
+  }
+}
+
+/* ---------- Rating display ---------- */
+
+.pl-rating-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 4px 0;
+}
+
+.pl-rating-count {
+  font-family: var(--font-body-family);
+  font-size: 0.71875rem;
+  color: rgba(var(--color-foreground), 0.6);
+}
+
+/* ---------- Badge / pill ---------- */
+/* Layers Purelane variants on top of Dawn's own .badge base class rather
+   than redefining border/radius/padding. */
+
+.pl-badge--accent {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(var(--purelane-accent-2), 0.34);
+  color: rgb(var(--purelane-leaf));
+  font-size: 0.53125rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+}
+
+.pl-badge--neutral {
+  background: rgba(var(--color-background), 0.92);
+  border-color: rgba(var(--purelane-glass-tint), 0.5);
+  color: rgb(var(--color-foreground));
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+}
+
+.pl-badge--sold-out {
+  background: rgba(var(--color-foreground), 0.75);
+  border-color: rgba(var(--color-foreground), 0.75);
+  color: rgb(var(--color-background));
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+}
+
+/* ---------- Bundle / combo card ---------- */
+
+.pl-bundle-card {
+  position: relative;
+  text-align: left;
+}
+
+.pl-bundle-card__badge {
+  position: absolute;
+  top: -10px;
+  right: 16px;
+}
+
+.pl-bundle-card__stack {
+  display: flex;
+  margin-bottom: 14px;
+}
+
+.pl-bundle-card__stack-img {
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: rgba(var(--purelane-glass-tint), 0.4);
+  border: 2px solid rgb(var(--color-background));
+  margin-left: -18px;
+}
+
+.pl-bundle-card__stack-img:first-child {
+  margin-left: 0;
+}
+
+.pl-bundle-card__stack-tile {
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(var(--purelane-glass-tint), 0.4);
+  border: 2px solid rgb(var(--color-background));
+  margin-left: -18px;
+  color: rgb(var(--purelane-leaf));
+}
+
+.pl-bundle-card__stack-tile:first-child {
+  margin-left: 0;
+}
+
+.pl-bundle-card__supporting {
+  font-family: var(--font-body-family);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(var(--color-foreground), 0.55);
+  margin-bottom: 6px;
+}
+
+.pl-bundle-card__bullets {
+  margin: 8px 0 12px;
+  padding-left: 18px;
+  font-family: var(--font-body-family);
+  font-size: 0.8125rem;
+  color: rgba(var(--color-foreground), 0.78);
+  line-height: 1.5;
+}
+
+.pl-bundle-card--featured {
+  border-color: rgba(var(--purelane-accent-2), 0.46);
+  box-shadow: 0 22px 54px rgba(58, 44, 112, 0.14), 0 0 0 1px rgba(var(--purelane-accent-2), 0.24);
+}
+
+.pl-bundle-card .pl-btn {
+  margin-top: 12px;
+}
+
+/* ---------- Review card ---------- */
+
+.pl-review-card {
+  width: 280px;
+  flex: 0 0 auto;
+}
+
+.pl-review-card__quote {
+  margin: 10px 0 14px;
+}
+
+.pl-review-card__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pl-review-card__author {
+  font-family: var(--font-heading-family);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.pl-review-card__product {
+  font-family: var(--font-body-family);
+  font-size: 0.76rem;
+  color: rgba(var(--purelane-accent), 1);
+  text-decoration: none;
+}
+
+.pl-review-card__product:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Price row (used by purelane-price.liquid) ---------- */
+
+.pl-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+/* ---------- Tagline (used by product-tagline.liquid) ---------- */
+
+.pl-tagline {
+  font-family: var(--font-body-family);
+  font-size: 0.82rem;
+  color: rgba(var(--color-foreground), 0.68);
+  margin: 4px 0;
+}
+
+/* ---------- Feature/benefit chips (used by feature-labels.liquid) ---------- */
+
+.pl-feature-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pl-feature-labels__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-body-family);
+  font-size: 0.72rem;
+  color: rgba(var(--color-foreground), 0.75);
+  background: rgba(var(--purelane-glass-tint), 0.35);
+  border-radius: 999px;
+  padding: 4px 10px 4px 8px;
+}
+
+.pl-feature-labels__item svg,
+.pl-feature-labels__item .icon {
+  width: 13px;
+  height: 13px;
+  color: rgb(var(--purelane-accent));
+  flex: 0 0 auto;
+}

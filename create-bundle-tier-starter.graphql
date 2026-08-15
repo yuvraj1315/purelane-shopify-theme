@@ -1,0 +1,31 @@
+mutation CreateStarterTier {
+  metaobjectCreate(
+    metaobject: {
+      type: "bundle_tier"
+      handle: "starter-tier"
+      fields: [
+        { key: "title", value: "Starter" }
+        { key: "product_count_label", value: "Any 2 products" }
+        { key: "component_products", value: "[\"gid://shopify/Product/9413634162942\",\"gid://shopify/Product/9413634130174\"]" }
+        { key: "linked_product", value: "gid://shopify/Product/9413634425086" }
+        { key: "cta_label", value: "Shop bundle" }
+        { key: "featured", value: "false" }
+      ]
+    }
+  ) {
+    metaobject {
+      id
+      handle
+      type
+      fields {
+        key
+        value
+      }
+    }
+    userErrors {
+      field
+      message
+      code
+    }
+  }
+}

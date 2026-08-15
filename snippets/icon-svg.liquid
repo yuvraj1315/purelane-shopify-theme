@@ -1,0 +1,57 @@
+{% comment %}
+  Renders an inline SVG icon by a short, friendly key rather than a raw
+  filename — so section schemas can expose a clean `select` of icon options
+  without every block author needing to know Dawn's asset-naming convention.
+
+  Reuses Dawn's existing icon library wherever a suitable icon already
+  exists (leaf, checkmark, truck, star, recycle, etc.) rather than
+  reinventing icons Dawn already ships. Only adds new assets for icons the
+  prototype needs that Dawn's library has no equivalent for: a safety
+  shield, a "zero/none" circle-slash, and a globe/origin mark — these ship
+  as assets/icon-pl-*.svg.
+
+  Accepts:
+  - icon: {String} icon key, see the `key` cases below
+
+  Usage:
+  {% render 'icon-svg', icon: 'plant' %}
+{% endcomment %}
+{%- liquid
+  case icon
+    when 'plant'
+      assign file = 'icon-leaf.svg'
+    when 'shield'
+      assign file = 'icon-pl-shield.svg'
+    when 'zero'
+      assign file = 'icon-pl-zero.svg'
+    when 'globe'
+      assign file = 'icon-pl-globe.svg'
+    when 'checkmark'
+      assign file = 'icon-checkmark.svg'
+    when 'truck'
+      assign file = 'icon-truck.svg'
+    when 'star'
+      assign file = 'icon-star.svg'
+    when 'recycle'
+      assign file = 'icon-recycle.svg'
+    when 'discount'
+      assign file = 'icon-discount.svg'
+    when 'box'
+      assign file = 'icon-box.svg'
+    when 'search'
+      assign file = 'icon-search.svg'
+    when 'account'
+      assign file = 'icon-account.svg'
+    when 'cart'
+      assign file = 'icon-cart.svg'
+    when 'menu'
+      assign file = 'icon-hamburger.svg'
+    when 'arrow'
+      assign file = 'icon-arrow.svg'
+    else
+      assign file = null
+  endcase
+-%}
+{%- if file -%}
+  <span class="icon-wrap">{{ file | inline_asset_content }}</span>
+{%- endif -%}

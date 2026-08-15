@@ -1,0 +1,273 @@
+/* =====================================================================
+   PURELANE — BEST-SELLING COMBOS
+   Ports the prototype's .comborail/.combo/.tray/.stack/.body/.prow rules
+   exactly (spacing, sizing, breakpoints). Pure CSS scroll-snap rail — no
+   JavaScript, matching the prototype (confirmed during the original
+   prototype audit: this rail was never JS-driven). Loaded only on pages
+   that render this section.
+   ===================================================================== */
+
+.pl-comborail {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  margin: 0 -18px;
+  padding: 4px 18px 14px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pl-comborail::-webkit-scrollbar {
+  display: none;
+}
+
+.pl-comborail:focus-visible {
+  outline: 2px solid rgb(var(--purelane-accent));
+  outline-offset: 4px;
+}
+
+.pl-comborail__item {
+  flex: 0 0 302px;
+  scroll-snap-align: start;
+}
+
+@media screen and (max-width: 760px) {
+  .pl-comborail {
+    margin: 0 -14px;
+    padding: 4px 14px 12px;
+  }
+
+  .pl-comborail__item {
+    flex: 0 0 268px;
+  }
+}
+
+/* ---------- Combo card ---------- */
+
+/* Hover-lift + prefers-reduced-motion handling comes from the shared
+   .pl-card utility (purelane-base.css) — combo-card.liquid wears that
+   class alongside .pl-combo, same as bundle-card/review-card/
+   product-card-glass. .pl-combo itself is layout-only. */
+.pl-combo {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  height: 100%;
+}
+
+.pl-combo--featured {
+  border-color: rgba(var(--purelane-accent-2), 0.46);
+  box-shadow: 0 22px 54px rgba(58, 44, 112, 0.14), 0 0 0 1px rgba(var(--purelane-accent-2), 0.24);
+}
+
+.pl-combo__tray {
+  padding: 14px 14px 13px;
+  border-bottom: 1px solid rgba(var(--purelane-glass-tint), 0.13);
+  position: relative;
+  background: linear-gradient(162deg, rgba(255, 255, 255, 0.56), rgba(var(--purelane-glass-tint), 0.34));
+  border-top-left-radius: var(--purelane-radius);
+  border-top-right-radius: var(--purelane-radius);
+}
+
+.pl-combo__save {
+  display: inline-block;
+  font-family: var(--font-body-family);
+  font-size: 0.59375rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(var(--purelane-accent-2), 0.34);
+  color: rgb(var(--purelane-leaf));
+  margin-bottom: 13px;
+}
+
+.pl-combo__flag {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-family: var(--font-body-family);
+  font-size: 0.5375rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgb(var(--purelane-primary)), rgb(var(--purelane-primary-2)));
+  color: rgb(var(--color-button-text));
+}
+
+.pl-combo__stack {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.pl-combo__it {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+  display: block;
+}
+
+.pl-combo__it-img {
+  height: 66px;
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto 8px;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 13px rgba(var(--purelane-primary-2), 0.35));
+}
+
+.pl-combo__it-tile {
+  height: 66px;
+  width: 44px;
+  margin: 0 auto 8px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px dashed rgba(var(--purelane-glass-tint), 0.5);
+  color: rgb(var(--purelane-leaf));
+}
+
+.pl-combo__it-tile svg,
+.pl-combo__it-tile .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.pl-combo__it-caption {
+  display: block;
+  font-family: var(--font-body-family);
+  font-size: 0.5375rem;
+  line-height: 1.32;
+  color: rgba(var(--color-foreground), 0.6);
+  font-weight: 600;
+}
+
+.pl-combo__plus {
+  flex: 0 0 9px;
+  color: rgb(var(--purelane-accent));
+  font-weight: 800;
+  font-size: 0.75rem;
+  padding-bottom: 30px;
+  text-align: center;
+}
+
+@media screen and (max-width: 760px) {
+  .pl-combo__it-img {
+    height: 56px;
+  }
+
+  .pl-combo__it-tile {
+    height: 56px;
+    width: 38px;
+  }
+}
+
+.pl-combo__body {
+  padding: 15px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.pl-combo__body h3 {
+  font-family: var(--font-heading-family);
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  line-height: 1.1;
+  color: rgb(var(--color-foreground));
+  margin: 0;
+}
+
+.pl-combo__cnt {
+  font-family: var(--font-body-family);
+  font-size: 0.65625rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(var(--color-foreground), 0.5);
+  margin-top: 6px;
+}
+
+.pl-combo__inc {
+  font-family: var(--font-body-family);
+  font-size: 0.775rem;
+  color: rgba(var(--color-foreground), 0.78);
+  line-height: 1.55;
+  margin: 11px 0 14px;
+  flex: 1;
+}
+
+.pl-combo .pl-price-row {
+  margin-bottom: 6px;
+}
+
+/* The prototype's .combo .prow em uses slightly different alpha values
+   (.14/.34) than the Hero price tag's .cut badge (.16/.36) that
+   .pl-savings-badge's shared default matches — a small, real
+   inconsistency in the prototype's own two contexts, not something to
+   average away. Scoped here rather than changed globally, so Hero's
+   already-verified values aren't affected. */
+.pl-combo .pl-savings-badge {
+  background: rgba(var(--purelane-accent-2), 0.14);
+  border-color: rgba(var(--purelane-accent-2), 0.34);
+}
+
+.pl-combo .price__regular .price-item--regular,
+.pl-combo .price__sale .price-item--sale {
+  font-family: var(--font-heading-family);
+  font-size: 1.5625rem;
+  font-weight: 800;
+  color: rgb(var(--color-foreground));
+  letter-spacing: -0.02em;
+}
+
+.pl-combo s.price-item--regular {
+  font-size: 0.8125rem;
+  color: rgba(var(--color-foreground), 0.5);
+}
+
+.pl-combo__fine {
+  font-family: var(--font-body-family);
+  font-size: 0.65rem;
+  color: rgba(var(--color-foreground), 0.5);
+  margin-bottom: 14px;
+}
+
+/* ---------- Swipe hint ---------- */
+
+.pl-swipecue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-body-family);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(var(--color-foreground), 0.5);
+  margin-top: 2px;
+}
+
+.pl-swipecue svg,
+.pl-swipecue .icon {
+  width: 14px;
+  height: 14px;
+  color: rgb(var(--purelane-accent));
+}
+
+.pl-comborail__empty {
+  text-align: center;
+  padding: 40px 0;
+}

@@ -1,0 +1,50 @@
+{
+  "definition": {
+    "name": "Combo bundle",
+    "type": "combo_bundle",
+    "fieldDefinitions": [
+      {
+        "key": "title",
+        "name": "Title",
+        "type": "single_line_text_field",
+        "required": true
+      },
+      {
+        "key": "description",
+        "name": "Description",
+        "type": "single_line_text_field"
+      },
+      {
+        "key": "component_products",
+        "name": "Component products",
+        "type": "list.product_reference"
+      },
+      {
+        "key": "linked_product",
+        "name": "Linked product",
+        "type": "product_reference",
+        "required": true
+      },
+      {
+        "key": "badge_label",
+        "name": "Badge label",
+        "type": "single_line_text_field"
+      },
+      {
+        "key": "savings_override_text",
+        "name": "Savings override text",
+        "type": "single_line_text_field"
+      },
+      {
+        "key": "cta_label",
+        "name": "CTA label",
+        "type": "single_line_text_field"
+      },
+      {
+        "key": "featured",
+        "name": "Featured",
+        "type": "boolean"
+      }
+    ]
+  }
+}

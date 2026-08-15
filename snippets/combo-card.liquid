@@ -1,0 +1,135 @@
+{% comment %}
+  Renders one Best-selling Combo card — the .tray (save badge, popularity
+  flag, stacked component-product thumbnails with "+" separators) / .body
+  (title, computed product count, computed "Includes:" sentence + authored
+  description, price row, fine print, CTA) structure from the prototype.
+
+  Deliberately NOT built on snippets/bundle-card.liquid — that snippet's
+  circular-overlap thumbnail stack is a different, simpler visual than
+  this card's tray-with-captioned-items treatment. Reusing it here would
+  mean redesigning this card to fit that shape instead of matching the
+  prototype, so this is its own purpose-built snippet instead.
+
+  Takes plain values, not a metaobject object directly (same decoupling
+  principle as bundle-card.liquid / review-card.liquid) — the calling
+  section reads the combo_bundle metaobject's fields and passes them in.
+
+  Accepts:
+  - title: {String} combo title (required)
+  - description: {String} the authored supporting sentence (optional)
+  - component_products: {Array} Product objects for the stacked row (required)
+  - linked_product: {Object} the real product this card sells — drives
+    price/compare/savings and the CTA link (required)
+  - badge_label: {String} popularity flag, e.g. "Most popular" (optional)
+  - savings_override_text: {String} custom text replacing the computed
+    "You save ₹X" badge (optional)
+  - cta_label: {String} button label — default "Shop bundle"
+  - featured: {Boolean} hero/featured treatment (optional)
+  - fine_print: {String} supporting text below the price, e.g. tax/COD note (optional)
+
+  Usage:
+  {% render 'combo-card', title: combo.title, component_products: products, linked_product: bundle_product %}
+{% endcomment %}
+{%- liquid
+  assign cta_label = cta_label | default: 'Shop bundle'
+  assign count = component_products.size
+
+  assign compare_at = linked_product.compare_at_price
+  assign current = linked_product.price
+  assign has_saving = false
+  if compare_at > current and current > 0
+    assign amount_saved = compare_at | minus: current
+    assign amount_saved_money = amount_saved | money
+    assign has_saving = true
+  endif
+
+  assign titles = component_products | map: 'title'
+  assign includes_text = ''
+  if titles.size == 1
+    assign includes_text = titles.first
+  elsif titles.size == 2
+    assign includes_text = titles | join: ' & '
+  elsif titles.size > 2
+    assign last_index = titles.size | minus: 1
+    assign leading = titles | slice: 0, last_index
+    assign leading_text = leading | join: ', '
+    assign includes_text = leading_text | append: ' & ' | append: titles.last
+  endif
+
+  assign cta_style = 'ghost'
+  if featured
+    assign cta_style = 'primary'
+  endif
+-%}
+{%- if title != blank and linked_product -%}
+  <article class="pl-glass pl-card pl-combo{% if featured %} pl-combo--featured{% endif %}">
+    <div class="pl-combo__tray">
+      {%- if savings_override_text != blank -%}
+        <span class="pl-combo__save">{{ savings_override_text }}</span>
+      {%- elsif has_saving -%}
+        <span class="pl-combo__save">{{ 'purelane.price.save_amount' | t: amount: amount_saved_money }}</span>
+      {%- endif -%}
+
+      {%- if badge_label != blank -%}
+        <span class="pl-combo__flag">{{ badge_label }}</span>
+      {%- endif -%}
+
+      {%- if count > 0 -%}
+        <div class="pl-combo__stack">
+          {%- for item in component_products limit: 5 -%}
+            {%- unless forloop.first -%}
+              <span class="pl-combo__plus" aria-hidden="true">+</span>
+            {%- endunless -%}
+            <span class="pl-combo__it">
+              {%- assign item_img = item.featured_image -%}
+              {%- if item_img -%}
+                <img
+                  src="{{ item_img | image_url: width: 132 }}"
+                  alt=""
+                  width="{{ item_img.width }}"
+                  height="{{ item_img.height }}"
+                  loading="lazy"
+                  class="pl-combo__it-img"
+                >
+              {%- else -%}
+                <span class="pl-combo__it-tile" aria-hidden="true">{%- render 'icon-svg', icon: 'plant' -%}</span>
+              {%- endif -%}
+              {%- liquid
+                assign caption = item.metafields.custom.tagline.value
+              -%}
+              {%- if caption != blank -%}<span class="pl-combo__it-caption">{{ caption }}</span>{%- endif -%}
+            </span>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="pl-combo__body">
+      <h3>{{ title }}</h3>
+      <div class="pl-combo__cnt">{{ 'purelane.combo.product_count' | t: count: count }}</div>
+
+      {%- if includes_text != blank or description != blank -%}
+        <p class="pl-combo__inc">
+          {%- if includes_text != blank -%}
+            {{ 'purelane.combo.includes' | t: list: includes_text }}
+          {%- endif -%}
+          {{ description }}
+        </p>
+      {%- endif -%}
+
+      {%- render 'purelane-price', product: linked_product, variant: 'pill' -%}
+
+      {%- if fine_print != blank -%}
+        <div class="pl-combo__fine">{{ fine_print }}</div>
+      {%- endif -%}
+
+      {%- render 'button',
+        label: cta_label,
+        url: linked_product.url,
+        style: cta_style,
+        icon: 'arrow',
+        full_width: true
+      -%}
+    </div>
+  </article>
+{%- endif -%}

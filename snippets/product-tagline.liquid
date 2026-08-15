@@ -1,0 +1,21 @@
+{% comment %}
+  Renders a product's short marketing tagline (custom.tagline metafield —
+  see METAFIELDS.md), if one is set. A one-line accessor rather than
+  inlining `product.metafields.custom.tagline.value` in every section that
+  needs it, so the metafield's namespace/key lives in exactly one place.
+
+  Accepts:
+  - product: {Object} Product Liquid object (required)
+  - tag: {String} wrapping HTML tag — default 'p' (optional)
+  - class: {String} additional CSS class(es) (optional)
+
+  Usage:
+  {% render 'product-tagline', product: product, class: 'pl-body-s' %}
+{% endcomment %}
+{%- liquid
+  assign tag = tag | default: 'p'
+  assign tagline = product.metafields.custom.tagline.value
+-%}
+{%- if tagline != blank -%}
+  <{{ tag }} class="pl-tagline{% if class %} {{ class }}{% endif %}">{{ tagline }}</{{ tag }}>
+{%- endif -%}

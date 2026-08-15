@@ -1,0 +1,138 @@
+{% comment %}
+  Purelane Bundle tiers — a grid of fixed-composition bundle cards, each
+  sourced from a `bundle_tier` metaobject (see METAOBJECTS.md) rather than
+  hardcoded markup. Mirrors the Best-selling Combos section's data
+  pattern (sections/combos-rail.liquid): one repeatable block per card,
+  each holding nothing but a metaobject reference, so adding, removing,
+  and reordering cards is native theme-editor block behaviour and never
+  touches this file.
+
+  Every fact about a tier's real product — price, compare-at price,
+  availability — comes from the metaobject's `linked_product` reference
+  via snippets/purelane-price.liquid; nothing here is hand-typed.
+{% endcomment %}
+{{ 'purelane-bundle-tiers.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign reveal_class = ''
+  if settings.animations_reveal_on_scroll
+    assign reveal_class = ' scroll-trigger animate--slide-in'
+  endif
+
+  assign bundle_blocks = section.blocks | where: 'type', 'bundle'
+-%}
+
+<section class="pl-section color-{{ section.settings.color_scheme }}">
+  <div class="page-width">
+    {%- render 'section-heading',
+      kicker: section.settings.kicker,
+      heading: section.settings.heading,
+      lede: section.settings.lede,
+      icon: 'box'
+    -%}
+
+    {%- if bundle_blocks.size > 0 -%}
+      <div class="pl-bundlegrid{{ reveal_class }}">
+        {%- for block in bundle_blocks -%}
+          {%- liquid
+            assign bundle = block.settings.bundle
+          -%}
+          <!-- BUNDLE_DEBUG block_id={{ block.id }} status={% if bundle %}RESOLVED{% else %}NOT_RESOLVED{% endif %} bundle_id={{ bundle.id }} bundle_type={{ bundle.type }} title={{ bundle.fields.title.value }} linked_product={{ bundle.fields.linked_product.value }} -->
+          <!-- BUNDLE_DEBUG block_id={{ block.id }} status={% if bundle %}RESOLVED{% else %}NOT_RESOLVED{% endif %} bundle_id={{ bundle.system.id }} bundle_type={{ bundle.system.type }} bundle_handle={{ bundle.system.handle }} title={{ bundle.title.value }} linked_product={{ bundle.linked_product.value }} -->
+          {%- if bundle -%}
+            <div {{ block.shopify_attributes }}>
+              {%- render 'bundle-card',
+                title: bundle.fields.title.value,
+                supporting_text: bundle.fields.product_count_label.value,
+                description: bundle.fields.description.value,
+                bullets: bundle.fields.bullets.value,
+                component_products: bundle.fields.component_products.value,
+                linked_product: bundle.fields.linked_product.value,
+                badge_label: bundle.fields.badge_label.value,
+                cta_label: bundle.fields.cta_label.value,
+                featured: bundle.fields.featured.value
+                title: bundle.title.value,
+                supporting_text: bundle.product_count_label.value,
+                description: bundle.description.value,
+               bullets: bundle.bullets.value,
+                component_products: bundle.component_products.value,
+                linked_product: bundle.linked_product.value,
+                badge_label: bundle.badge_label.value,
+                cta_label: bundle.cta_label.value,
+                featured: bundle.featured.value
+              -%}
+              
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+      <p class="pl-body-s pl-bundlegrid__empty">
+        {{ 'sections.bundle_tiers.no_bundles' | t }}
+      </p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane Bundle tiers",
+  "tag": "section",
+  "class": "section-purelane-bundle-tiers",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "Bundle up"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Build your bundle"
+    },
+    {
+      "type": "text",
+      "id": "lede",
+      "label": "Description",
+      "default": "Pick a tier and stock up for less."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "bundle",
+      "name": "Bundle",
+      "settings": [
+        {
+          "type": "metaobject",
+          "id": "bundle",
+          "label": "Bundle tier",
+          "info": "Pick an existing bundle tier, or create a new one from this picker — bundle tiers also live under Settings > Custom data > Bundle tier.",
+          "metaobject_type": "bundle_tier"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane Bundle tiers",
+      "blocks": [
+        { "type": "bundle" },
+        { "type": "bundle" },
+        { "type": "bundle" }
+      ]
+    }
+  ]
+}
+{% endschema %}

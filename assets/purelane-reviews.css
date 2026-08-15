@@ -1,0 +1,152 @@
+/* =====================================================================
+   PURELANE — REVIEWS RAIL
+   Continuous horizontal marquee, CSS-driven (no per-frame JS). The track
+   is the real block-rendered review list plus one aria-hidden duplicate
+   of it, translated from 0 to -50% on a loop — a standard seamless-
+   marquee technique. Card visuals live in purelane-base.css via
+   .pl-review-card* so they stay shared with anything else that reuses
+   snippets/review-card.liquid.
+   ===================================================================== */
+
+.pl-reviewrail {
+  position: relative;
+}
+
+.pl-reviewrail__viewport {
+  overflow: hidden;
+  /* A little breathing room top/bottom so the hover-lift on individual
+     cards (inherited from .pl-card) never gets clipped by the viewport. */
+  padding: 6px 0 14px;
+}
+
+.pl-reviewrail__track {
+  display: flex;
+  gap: 14px;
+  width: max-content;
+  animation: pl-reviewrail-scroll var(--pl-marquee-duration, 48s) linear infinite;
+}
+
+/* Pause whenever the pointer is over the rail, or keyboard focus lands on
+   anything inside it (a card's product link, or the viewport itself) —
+   so reading a card, or tabbing to it, never fights a moving target. */
+.pl-reviewrail:hover .pl-reviewrail__track,
+.pl-reviewrail__viewport:focus-within .pl-reviewrail__track,
+.pl-reviewrail.is-paused .pl-reviewrail__track {
+  animation-play-state: paused;
+}
+
+@keyframes pl-reviewrail-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    /* The track is two identical copies back to back, so -50% is exactly
+       one copy's width — the loop point is seamless. */
+    transform: translateX(-50%);
+  }
+}
+
+/* Reduced motion: no auto-scrolling anything. Falls back to a plain,
+   user-driven horizontal scroll-snap rail (same technique as the
+   Best-selling Combos rail) so every review is still reachable, just
+   never moves on its own. */
+@media (prefers-reduced-motion: reduce) {
+  .pl-reviewrail__viewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pl-reviewrail__track {
+    animation: none;
+    width: fit-content;
+  }
+
+  .pl-reviewrail__track > * {
+    scroll-snap-align: start;
+  }
+
+  /* The duplicated loop copy would just be a second, pointlessly
+     scrollable set of the same reviews once motion is off. */
+  .pl-reviewrail__track [aria-hidden="true"] {
+    display: none;
+  }
+
+  .pl-reviewrail__toggle {
+    display: none;
+  }
+}
+
+.pl-reviewrail__viewport:focus-visible {
+  outline: 2px solid rgb(var(--purelane-accent));
+  outline-offset: 4px;
+}
+
+/* ---------- Pause / play control (WCAG 2.2.2 — moving content needs a
+   way to stop it that doesn't depend on hovering) ---------- */
+
+.pl-reviewrail__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  font-family: var(--font-body-family);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(var(--color-foreground), 0.6);
+  background: transparent;
+  border: 1px solid rgba(var(--purelane-glass-tint), 0.5);
+  border-radius: 999px;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.pl-reviewrail__toggle:hover {
+  color: rgb(var(--color-foreground));
+  border-color: rgba(var(--purelane-accent), 0.5);
+}
+
+.pl-reviewrail__toggle .pl-reviewrail__toggle-pause,
+.pl-reviewrail__toggle .pl-reviewrail__toggle-play {
+  display: none;
+}
+
+.pl-reviewrail:not(.is-paused) .pl-reviewrail__toggle .pl-reviewrail__toggle-pause {
+  display: inline;
+}
+
+.pl-reviewrail.is-paused .pl-reviewrail__toggle .pl-reviewrail__toggle-play {
+  display: inline;
+}
+
+/* ---------- Social-proof strip above the rail ---------- */
+
+.pl-reviewrail__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 14px;
+  margin-bottom: 18px;
+}
+
+.pl-reviewrail__aggregate {
+  font-family: var(--font-heading-family);
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: rgb(var(--color-foreground));
+}
+
+.pl-reviewrail__count,
+.pl-reviewrail__social-proof {
+  font-family: var(--font-body-family);
+  font-size: 0.8125rem;
+  color: rgba(var(--color-foreground), 0.62);
+}
+
+.pl-reviewrail__empty {
+  text-align: center;
+  padding: 40px 0;
+}

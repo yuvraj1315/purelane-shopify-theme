@@ -1,0 +1,32 @@
+/* =====================================================================
+   PURELANE — BUNDLE TIERS
+   Layout only. Card visuals (glass panel, stack, badge, bullets, price,
+   CTA) live in purelane-base.css via .pl-bundle-card* so they stay
+   shared with anything else that might reuse snippets/bundle-card.liquid.
+   This file is just the grid the cards sit in.
+   ===================================================================== */
+
+.pl-bundlegrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+@media screen and (min-width: 750px) {
+  .pl-bundlegrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+}
+
+@media screen and (min-width: 990px) {
+  .pl-bundlegrid {
+    grid-template-columns: repeat(auto-fit, minmax(272px, 1fr));
+    gap: 24px;
+  }
+}
+
+.pl-bundlegrid__empty {
+  text-align: center;
+  padding: 40px 0;
+}

@@ -1,0 +1,58 @@
+{% comment %}
+  Renders a single review card — optional headline, star rating, quote,
+  reviewer name, an optional link back to the product it's about, and an
+  optional "Verified buyer" indicator.
+
+  Takes plain values rather than a metaobject object directly, matching
+  the same decoupling principle used in bundle-card.liquid: the calling
+  section (reviews-rail.liquid) is responsible for reading the `review`
+  metaobject's fields and passing them in, so this card's markup doesn't
+  need to change if that metaobject's field names ever change.
+
+  Accepts:
+  - title: {String} short headline shown above the quote (optional)
+  - author: {String} reviewer name (required)
+  - quote: {String} the review text (required)
+  - rating: {Number} star rating, e.g. 4.8 (optional)
+  - product: {Object} linked Product object the review is about (optional)
+  - verified: {Boolean} shows a "Verified buyer" indicator when true (optional)
+  - decorative: {Boolean} renders for a hidden duplicate copy (e.g. a
+    marquee's seamless-loop clone) — removes the product link from the
+    tab order since the whole card is already aria-hidden by the caller
+    (optional, default false)
+
+  Usage:
+  {% render 'review-card', author: 'Anita R.', quote: '...', rating: 5, product: product, verified: true %}
+{% endcomment %}
+{%- if author != blank and quote != blank -%}
+  <article class="pl-card pl-glass-2 pl-review-card">
+    {%- if rating -%}
+      {%- render 'rating-stars', rating: rating, show_count: false -%}
+    {%- endif -%}
+
+    {%- if title != blank -%}
+      <h3 class="pl-review-card__title">{{ title }}</h3>
+    {%- endif -%}
+
+    <p class="pl-body-s pl-review-card__quote">&ldquo;{{ quote }}&rdquo;</p>
+
+    <footer class="pl-review-card__footer">
+      <span class="pl-review-card__byline">
+        <span class="pl-review-card__author">{{ author }}</span>
+        {%- if verified -%}
+          <span class="pl-review-card__verified">
+            {%- render 'icon-svg', icon: 'checkmark' -%}
+            {{ 'purelane.review.verified' | t }}
+          </span>
+        {%- endif -%}
+      </span>
+      {%- if product -%}
+        <a
+          href="{{ product.url }}"
+          class="pl-review-card__product"
+          {% if decorative %}tabindex="-1"{% endif %}
+        >{{ product.title }}</a>
+      {%- endif -%}
+    </footer>
+  </article>
+{%- endif -%}

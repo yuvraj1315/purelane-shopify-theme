@@ -1,0 +1,58 @@
+{% comment %}
+  Renders the repeated "kicker + heading + rule divider + optional lede"
+  pattern used by ~8 sections in the prototype (Ingredients, Combos, Shop,
+  Bundles intro, Categories, etc.) as one snippet instead of copy-pasted
+  markup per section.
+
+  Reveal-on-scroll uses Dawn's native scroll-trigger system (assets/animations.js,
+  gated by settings.animations_reveal_on_scroll and prefers-reduced-motion) —
+  not a custom observer — so it stays in sync with Dawn's own theme-editor
+  section reorder/load handling.
+
+  Accepts:
+  - kicker: {String} small eyebrow label above the heading (optional)
+  - heading: {String} the heading text (required)
+  - heading_tag: {String} 'h1'|'h2'|'h3' — defaults to 'h2' (optional)
+  - lede: {String} supporting paragraph below the heading (optional)
+  - show_rule: {Boolean} show the divider rule under the heading — default true
+  - centered: {Boolean} center the block — default true
+  - icon: {String} icon key passed to snippets/icon-svg.liquid inside the rule — default 'plant'
+
+  Usage:
+  {% render 'section-heading', kicker: 'Bestsellers', heading: 'Loved by 30,000 homes' %}
+{% endcomment %}
+{%- liquid
+  assign heading_tag = heading_tag | default: 'h2'
+  assign show_rule = show_rule | default: true
+  assign centered = centered | default: true
+  assign icon = icon | default: 'plant'
+  assign reveal_class = ''
+  if settings.animations_reveal_on_scroll
+    assign reveal_class = ' scroll-trigger animate--slide-in'
+  endif
+-%}
+<div class="pl-section-heading{% if centered %} pl-panel-head{% endif %}">
+  {%- if kicker != blank -%}
+    <span class="pl-kicker{{ reveal_class }}"{% if settings.animations_reveal_on_scroll %} data-cascade{% endif %}>{{ kicker }}</span>
+  {%- endif -%}
+
+  {%- if heading_tag == 'h1' -%}
+    <h1 class="pl-d2{{ reveal_class }}"{% if settings.animations_reveal_on_scroll %} data-cascade{% endif %}>{{ heading }}</h1>
+  {%- elsif heading_tag == 'h3' -%}
+    <h3 class="pl-d2{{ reveal_class }}"{% if settings.animations_reveal_on_scroll %} data-cascade{% endif %}>{{ heading }}</h3>
+  {%- else -%}
+    <h2 class="pl-d2{{ reveal_class }}"{% if settings.animations_reveal_on_scroll %} data-cascade{% endif %}>{{ heading }}</h2>
+  {%- endif -%}
+
+  {%- if show_rule -%}
+    <div class="pl-rule{% if centered %} pl-rule--center{% endif %}" aria-hidden="true">
+      <i></i>
+      {%- render 'icon-svg', icon: icon -%}
+      <i></i>
+    </div>
+  {%- endif -%}
+
+  {%- if lede != blank -%}
+    <p class="pl-lede{{ reveal_class }}"{% if settings.animations_reveal_on_scroll %} data-cascade{% endif %}{% if centered %} style="margin-left:auto;margin-right:auto"{% endif %}>{{ lede }}</p>
+  {%- endif -%}
+</div>

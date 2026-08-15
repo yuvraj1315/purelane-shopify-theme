@@ -1,0 +1,340 @@
+{% comment %}
+  Purelane Hero — ports the prototype's hero section markup/CSS 1:1 for
+  visual fidelity (typography scale, spacing, glass badge rail, product
+  stage carousel), while replacing every hardcoded product/price value
+  with real Shopify product data.
+
+  See the accompanying explanation for the full breakdown of what was
+  converted from the prototype vs. what became Shopify data/settings/JS.
+{% endcomment %}
+{{ 'purelane-hero.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign reveal_class = ''
+  if settings.animations_reveal_on_scroll
+    assign reveal_class = ' scroll-trigger animate--slide-in'
+  endif
+
+  assign stage_blocks = section.blocks | where: 'type', 'product_stage'
+  assign badge_blocks = section.blocks | where: 'type', 'trust_badge'
+  assign show_stage = false
+  if section.settings.show_product_stage and stage_blocks.size > 0
+    assign show_stage = true
+  endif
+-%}
+
+<section
+  class="pl-hero color-{{ section.settings.color_scheme }}"
+  data-animate="{{ section.settings.enable_stage_animation }}"
+>
+  <div class="pl-hero__scrim" aria-hidden="true"></div>
+
+  <div class="pl-hero__grid page-width">
+
+    {%- if badge_blocks.size > 0 -%}
+      <ul class="pl-hero-badges pl-glass-2" aria-label="{{ 'sections.hero_shop.badges_label' | t }}">
+        {%- for block in badge_blocks -%}
+          <li class="pl-hero-badges__item" {{ block.shopify_attributes }}>
+            <span class="pl-hero-badges__icon">{%- render 'icon-svg', icon: block.settings.icon -%}</span>
+            <span>{{ block.settings.label | newline_to_br }}</span>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    <div class="pl-hero__copy">
+      <h1 class="pl-d1{{ reveal_class }}">
+        {{- section.settings.heading | newline_to_br -}}
+        {%- if section.settings.heading_highlight != blank -%}
+          <br><span class="pl-lime">{{ section.settings.heading_highlight }}</span>
+        {%- endif -%}
+      </h1>
+
+      <div class="pl-rule{{ reveal_class }}" aria-hidden="true">
+        <i></i>
+        {%- render 'icon-svg', icon: 'plant' -%}
+        <i></i>
+      </div>
+
+      {%- if section.settings.lede != blank -%}
+        <p class="pl-lede{{ reveal_class }}">{{ section.settings.lede }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.primary_cta_label != blank or section.settings.secondary_cta_label != blank -%}
+        <div class="pl-hero__cta{{ reveal_class }}">
+          {%- if section.settings.primary_cta_label != blank -%}
+            {%- render 'button',
+              label: section.settings.primary_cta_label,
+              url: section.settings.primary_cta_link,
+              style: 'primary',
+              icon: 'arrow'
+            -%}
+          {%- endif -%}
+          {%- if section.settings.secondary_cta_label != blank -%}
+            {%- render 'button',
+              label: section.settings.secondary_cta_label,
+              url: section.settings.secondary_cta_link,
+              style: 'ghost'
+            -%}
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if badge_blocks.size > 0 -%}
+        {% capture newline_char %}
+{% endcapture %}
+        <ul class="pl-hero-badgestrip{{ reveal_class }}">
+          {%- for block in badge_blocks -%}
+            <li class="pl-glass-2" {{ block.shopify_attributes }}>
+              {%- render 'icon-svg', icon: block.settings.icon -%}
+              {{ block.settings.label | replace: newline_char, ' ' | strip }}
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+
+    {%- if show_stage -%}
+      <div class="pl-hero__stage-wrap">
+        <div
+          class="pl-hstage"
+          role="group"
+          aria-roledescription="carousel"
+          aria-label="{{ 'sections.hero_shop.stage_label' | t }}"
+        >
+          {%- for block in stage_blocks limit: 5 -%}
+            {%- liquid
+              assign stage_product = block.settings.product
+              assign stage_images = block.settings.component_products
+              assign is_first = forloop.first
+            -%}
+            <div
+              class="pl-hslide{% if is_first %} on{% endif %}"
+              data-n="{{ forloop.index }}"
+              {% unless is_first %}aria-hidden="true"{% endunless %}
+              {{ block.shopify_attributes }}
+            >
+              {%- if stage_images.size > 0 -%}
+                {%- assign pos_classes = 'a,b,c' | split: ',' -%}
+                {%- assign delay_classes = 'd1,d2,d3' | split: ',' -%}
+                {%- for image_product in stage_images limit: 3 -%}
+                  {%- liquid
+                    assign pos = pos_classes[forloop.index0]
+                    assign delay = delay_classes[forloop.index0]
+                    assign img = image_product.featured_image
+                  -%}
+                  {%- if img -%}
+                    <img
+                      class="pl-hp {{ pos }} {{ delay }}"
+                      src="{{ img | image_url: width: 400 }}"
+                      srcset="{{ img | image_url: width: 300 }} 300w, {{ img | image_url: width: 400 }} 400w, {{ img | image_url: width: 600 }} 600w"
+                      sizes="(min-width: 900px) 40vw, 80vw"
+                      alt="{{ img.alt | default: image_product.title | escape }}"
+                      width="{{ img.width }}"
+                      height="{{ img.height }}"
+                      loading="{% if is_first %}eager{% else %}lazy{% endif %}"
+                      {% if is_first %}fetchpriority="high"{% endif %}
+                    >
+                  {%- endif -%}
+                {%- endfor -%}
+              {%- elsif stage_product and stage_product.featured_image -%}
+                {%- comment -%}
+                  No explicit component_products chosen — fall back to the
+                  priced product's own image as the single stage visual.
+                {%- endcomment -%}
+                <img
+                  class="pl-hp a d1"
+                  src="{{ stage_product.featured_image | image_url: width: 400 }}"
+                  srcset="{{ stage_product.featured_image | image_url: width: 300 }} 300w, {{ stage_product.featured_image | image_url: width: 400 }} 400w, {{ stage_product.featured_image | image_url: width: 600 }} 600w"
+                  sizes="(min-width: 900px) 40vw, 80vw"
+                  alt="{{ stage_product.featured_image.alt | default: stage_product.title | escape }}"
+                  width="{{ stage_product.featured_image.width }}"
+                  height="{{ stage_product.featured_image.height }}"
+                  loading="{% if is_first %}eager{% else %}lazy{% endif %}"
+                  {% if is_first %}fetchpriority="high"{% endif %}
+                >
+              {%- endif -%}
+
+              {%- if stage_product -%}
+                <div class="pl-glass-2 pl-ptag" aria-live="polite" aria-atomic="true">
+                  <span class="pl-ptag__lbl">{{ block.settings.stage_label }}</span>
+                  {%- render 'purelane-price', product: stage_product -%}
+                </div>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+
+        {%- if stage_blocks.size > 1 -%}
+          <div class="pl-hdots" role="tablist" aria-label="{{ 'sections.hero_shop.stage_dots_label' | t }}">
+            {%- for block in stage_blocks limit: 5 -%}
+              <button
+                type="button"
+                role="tab"
+                class="{% if forloop.first %}on{% endif %}"
+                aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                aria-label="{{ 'sections.hero_shop.stage_dot' | t: index: forloop.index }}"
+              ></button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+{%- if show_stage -%}
+  <script src="{{ 'purelane-hero.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Purelane Hero",
+  "tag": "section",
+  "class": "section-purelane-hero",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "info": "One line per row — matches the stacked heading treatment.",
+      "default": "Clean\nThat"
+    },
+    {
+      "type": "text",
+      "id": "heading_highlight",
+      "label": "Highlighted heading line",
+      "info": "Shown as a final line in the accent color. Leave blank to omit.",
+      "default": "Lasts"
+    },
+    {
+      "type": "text",
+      "id": "lede",
+      "label": "Description",
+      "default": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it."
+    },
+    {
+      "type": "header",
+      "content": "Buttons"
+    },
+    {
+      "type": "text",
+      "id": "primary_cta_label",
+      "label": "Primary button label",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "primary_cta_link",
+      "label": "Primary button link"
+    },
+    {
+      "type": "text",
+      "id": "secondary_cta_label",
+      "label": "Secondary button label",
+      "default": "How it works"
+    },
+    {
+      "type": "url",
+      "id": "secondary_cta_link",
+      "label": "Secondary button link"
+    },
+    {
+      "type": "header",
+      "content": "Product stage"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_product_stage",
+      "label": "Show product stage",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_stage_animation",
+      "label": "Enable stage animation",
+      "info": "Controls autoplay, drift, and parallax for the product stage. Always off when a visitor's device requests reduced motion, regardless of this setting.",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "trust_badge",
+      "name": "Trust badge",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "plant", "label": "Plant" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "zero", "label": "Zero / none" },
+            { "value": "checkmark", "label": "Checkmark" },
+            { "value": "recycle", "label": "Recycle" },
+            { "value": "truck", "label": "Truck" },
+            { "value": "globe", "label": "Globe" }
+          ],
+          "default": "plant"
+        },
+        {
+          "type": "textarea",
+          "id": "label",
+          "label": "Label",
+          "info": "One line per row for the two-line badge treatment.",
+          "default": "Plant\npowered"
+        }
+      ]
+    },
+    {
+      "type": "product_stage",
+      "name": "Product stage",
+      "settings": [
+        {
+          "type": "text",
+          "id": "stage_label",
+          "label": "Stage label",
+          "default": "Single bottle"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Priced product",
+          "info": "Price, compare-at price, and savings shown on this stage are read from this product."
+        },
+        {
+          "type": "product_list",
+          "id": "component_products",
+          "label": "Products shown in this stage",
+          "info": "Up to 3 — the stage's visual layout only supports 3 positions.",
+          "limit": 3
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane Hero",
+      "blocks": [
+        { "type": "trust_badge", "settings": { "icon": "plant", "label": "Plant\npowered" } },
+        { "type": "trust_badge", "settings": { "icon": "shield", "label": "Safe for\nkids & pets" } },
+        { "type": "trust_badge", "settings": { "icon": "zero", "label": "Zero harsh\nchemicals" } },
+        { "type": "product_stage", "settings": { "stage_label": "Single bottle" } },
+        { "type": "product_stage", "settings": { "stage_label": "Any 2 products" } },
+        { "type": "product_stage", "settings": { "stage_label": "Any 3 products" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,51 @@
+{
+  "definition": {
+    "name": "Review",
+    "type": "review",
+    "fieldDefinitions": [
+      {
+        "key": "title",
+        "name": "Title",
+        "type": "single_line_text_field"
+      },
+      {
+        "key": "author",
+        "name": "Author",
+        "type": "single_line_text_field",
+        "required": true
+      },
+      {
+        "key": "quote",
+        "name": "Quote",
+        "type": "multi_line_text_field",
+        "required": true
+      },
+      {
+        "key": "rating",
+        "name": "Rating",
+        "type": "rating",
+        "required": true,
+        "validations": [
+          {
+            "name": "scale_min",
+            "value": "1.0"
+          },
+          {
+            "name": "scale_max",
+            "value": "5.0"
+          }
+        ]
+      },
+      {
+        "key": "product",
+        "name": "Product",
+        "type": "product_reference"
+      },
+      {
+        "key": "verified",
+        "name": "Verified",
+        "type": "boolean"
+      }
+    ]
+  }
+}

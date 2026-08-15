@@ -1,0 +1,40 @@
+{
+  "metaobject": {
+    "type": "combo_bundle",
+    "handle": "kitchen-essentials",
+    "fields": [
+      {
+        "key": "title",
+        "value": "Kitchen essentials"
+      },
+      {
+        "key": "description",
+        "value": "Everything for a sparkling kitchen, no need to pick separately."
+      },
+      {
+        "key": "component_products",
+        "value": "[\"gid://shopify/Product/9413634064638\",\"gid://shopify/Product/9413634097406\",\"gid://shopify/Product/9413634130174\"]"
+      },
+      {
+        "key": "linked_product",
+        "value": "gid://shopify/Product/9413634392318"
+      },
+      {
+        "key": "badge_label",
+        "value": "Most popular"
+      },
+      {
+        "key": "savings_override_text",
+        "value": ""
+      },
+      {
+        "key": "cta_label",
+        "value": "Shop bundle"
+      },
+      {
+        "key": "featured",
+        "value": "true"
+      }
+    ]
+  }
+}

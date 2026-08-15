@@ -1,0 +1,142 @@
+{
+  "sections": {
+    "hero_shop": {
+      "type": "hero-shop",
+      "settings": {
+       "primary_cta_link": "/collections/bestsellers",
+       "secondary_cta_label": ""
+      },
+      "blocks": {
+        "badge_1": {
+          "type": "trust_badge",
+          "settings": {
+            "icon": "plant",
+            "label": "Plant\npowered"
+          }
+        },
+        "badge_2": {
+          "type": "trust_badge",
+          "settings": {
+            "icon": "shield",
+            "label": "Safe for\nkids & pets"
+          }
+        },
+        "badge_3": {
+          "type": "trust_badge",
+          "settings": {
+            "icon": "zero",
+            "label": "Zero harsh\nchemicals"
+          }
+        },
+        "stage_1": {
+          "type": "product_stage",
+          "settings": {
+            "stage_label": "Single bottle"
+          }
+        },
+        "stage_2": {
+          "type": "product_stage",
+          "settings": {
+            "stage_label": "Any 2 products"
+          }
+        },
+        "stage_3": {
+          "type": "product_stage",
+          "settings": {
+            "stage_label": "Any 3 products"
+          }
+        }
+      },
+      "block_order": [
+        "badge_1",
+        "badge_2",
+        "badge_3",
+        "stage_1",
+        "stage_2",
+        "stage_3"
+      ]
+    },
+    "main_product_grid": {
+      "type": "main-product-grid",
+      "settings": {
+        "collection": "bestsellers"
+      }
+    },
+    "combos_rail": {
+      "type": "combos-rail",
+      "blocks": {
+        "combo_1": {
+          "type": "combo",
+          "settings": {
+            "combo": "gid://shopify/Metaobject/198684180734"
+          }
+        },
+        "combo_2": {
+          "type": "combo",
+          "settings": {
+            "combo": "gid://shopify/Metaobject/198790217982"
+          }
+        },
+        "combo_3": {
+          "type": "combo",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "combo_1",
+        "combo_2",
+        "combo_3"
+      ]
+    },
+    "bundle_tiers": {
+      "type": "bundle-tiers",
+      "blocks": {
+        "bundle_1": {
+          "type": "bundle",
+          "settings": {
+            "bundle": "gid://shopify/Metaobject/198790283518"
+          }
+        },
+        "bundle_2": {
+          "type": "bundle",
+          "settings": {
+            "bundle": "gid://shopify/Metaobject/198790316286"
+          }
+        }
+      },
+      "block_order": [
+        "bundle_1",
+        "bundle_2"
+      ]
+    },
+    "reviews_rail": {
+      "type": "reviews-rail",
+      "blocks": {
+        "review_1": {
+          "type": "review",
+          "settings": {}
+        },
+        "review_2": {
+          "type": "review",
+          "settings": {}
+        },
+        "review_3": {
+          "type": "review",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "review_1",
+        "review_2",
+        "review_3"
+      ]
+    }
+  },
+  "order": [
+    "hero_shop",
+    "main_product_grid",
+    "combos_rail",
+    "bundle_tiers",
+    "reviews_rail"
+  ]
+}

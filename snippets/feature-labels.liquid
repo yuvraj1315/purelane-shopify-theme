@@ -1,0 +1,36 @@
+{% comment %}
+  Renders product feature/benefit chips from the
+  custom.feature_labels metafield.
+
+  Expected metafield:
+  custom.feature_labels
+  → List of metaobject references
+  → feature_badge
+
+  Expected feature_badge fields:
+  - label
+  - icon
+{% endcomment %}
+
+{%- liquid
+  assign limit = limit | default: 3
+  assign labels = product.metafields.custom.feature_labels.value
+-%}
+
+{%- if labels != blank -%}
+  <ul class="pl-feature-labels" role="list">
+    {%- for entry in labels limit: limit -%}
+      {%- if entry.label.value != blank -%}
+        <li class="pl-feature-labels__item">
+
+          {%- if entry.icon.value != blank -%}
+            {%- render 'icon-svg', icon: entry.icon.value -%}
+          {%- endif -%}
+
+          <span>{{ entry.label.value }}</span>
+
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+{%- endif -%}

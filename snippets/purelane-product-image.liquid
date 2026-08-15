@@ -1,0 +1,59 @@
+{% comment %}
+  Renders a product's featured image as a real, responsive, accessible
+  <img> for card-grid contexts (Shop grid, Combos, Bundle tiers, Hero
+  carousel) — the replacement for the prototype's --p-* CSS custom-property
+  background-image technique (see prototype audit, CSS architecture
+  section). That technique had no real alt text, no srcset, and loaded
+  every product's artwork inline in <head> before first paint regardless
+  of visibility; this does the opposite of all three.
+
+  Deliberately NOT named product-media.liquid or product-thumbnail.liquid —
+  Dawn already ships both, for the product-page gallery with modal-opener
+  and deferred-media wiring. This snippet is a plain card image with no
+  modal contract, so it needed its own name rather than overloading theirs.
+
+  width/height are always set from the real image dimensions so the
+  reserved space matches the final render exactly — this is what prevents
+  layout shift, not the aspect-ratio box alone.
+
+  Accepts:
+  - product: {Object} Product Liquid object (required)
+  - aspect_ratio: {String} 'square' | 'portrait' — default 'square'
+  - sizes: {String} the sizes attribute — pass an explicit value from the calling section for accuracy; falls back to a generic guess
+  - priority: {Boolean} eager-load + fetchpriority high — use ONLY for the single largest above-the-fold image on the page (e.g. the Hero's first product). Default false (lazy).
+
+  Usage:
+  {% render 'purelane-product-image', product: product, sizes: '(min-width: 990px) 25vw, 50vw' %}
+  {% render 'purelane-product-image', product: product, priority: true %}
+{% endcomment %}
+{%- liquid
+  assign aspect_ratio = aspect_ratio | default: 'square'
+  assign sizes = sizes | default: '(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw'
+  assign priority = priority | default: false
+  assign img = product.featured_image
+-%}
+<div class="pl-media pl-media--{{ aspect_ratio }}">
+  {%- if img -%}
+    {%- comment -%}theme-check-disable ImgLazyLoading{%- endcomment -%}
+    <img
+      srcset="
+        {%- if img.width >= 220 -%}{{ img | image_url: width: 220 }} 220w,{%- endif -%}
+        {%- if img.width >= 330 -%}{{ img | image_url: width: 330 }} 330w,{%- endif -%}
+        {%- if img.width >= 440 -%}{{ img | image_url: width: 440 }} 440w,{%- endif -%}
+        {%- if img.width >= 660 -%}{{ img | image_url: width: 660 }} 660w,{%- endif -%}
+        {{ img | image_url }} {{ img.width }}w
+      "
+      src="{{ img | image_url: width: 440 }}"
+      sizes="{{ sizes }}"
+      alt="{{ img.alt | default: product.title | escape }}"
+      width="{{ img.width }}"
+      height="{{ img.height }}"
+      loading="{% if priority %}eager{% else %}lazy{% endif %}"
+      {% if priority %}fetchpriority="high"{% endif %}
+      class="motion-reduce"
+    >
+    {%- comment -%}theme-check-enable ImgLazyLoading{%- endcomment -%}
+  {%- else -%}
+    <div class="pl-media__placeholder" role="img" aria-label="{{ product.title | escape }}"></div>
+  {%- endif -%}
+</div>

@@ -1,0 +1,24 @@
+{% comment %}
+  Renders a small pill badge — "Best seller", "New", "Sold out" — used on
+  card corners across product cards, bundle cards, and combo cards.
+
+  Built on Dawn's own .badge class (base.css, driven by
+  --badge-corner-radius and the --color-badge-* scheme variables) with one
+  Purelane modifier for the accent-colored variant the prototype uses for
+  merchandising labels. Sold-out state reuses Dawn's existing sale/sold-out
+  badge color scheme settings rather than introducing a new one.
+
+  Accepts:
+  - label: {String} badge text (required)
+  - style: {String} 'accent' | 'neutral' | 'sold-out' — defaults to 'accent'
+
+  Usage:
+  {% render 'badge-pill', label: 'Best seller' %}
+  {% render 'badge-pill', label: 'Sold out', style: 'sold-out' %}
+{% endcomment %}
+{%- liquid
+  assign style = style | default: 'accent'
+-%}
+{%- if label != blank -%}
+  <span class="badge pl-badge pl-badge--{{ style }}">{{ label }}</span>
+{%- endif -%}

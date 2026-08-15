@@ -1,0 +1,54 @@
+{% comment %}
+  Renders a single call-to-action — either a link (most sections) or a
+  submit button (forms, e.g. newsletter/add-to-cart) — with consistent
+  markup and the .pl-btn visual system from purelane-base.css. Centralizing
+  this avoids re-typing the class list and icon markup in every section.
+
+  Accepts:
+  - label: {String} button text (required)
+  - url: {String} href — if blank, renders a <button type="submit"> instead of an <a> (optional)
+  - style: {String} 'primary' | 'ghost' — defaults to 'primary'
+  - size: {String} 'default' | 'sm' — defaults to 'default'
+  - icon: {String} icon key passed to snippets/icon-svg.liquid, rendered after the label (optional)
+  - full_width: {Boolean} stretch to the container width — default false
+  - new_tab: {Boolean} open link in a new tab — default false
+
+  Usage:
+  {% render 'button', label: 'Shop the range', url: section.settings.cta_link %}
+  {% render 'button', label: 'Add to cart', style: 'primary', icon: 'arrow' %}
+{% endcomment %}
+{%- liquid
+  assign style = style | default: 'primary'
+  assign size = size | default: 'default'
+  assign full_width = full_width | default: false
+
+  assign classes = 'pl-btn'
+  if style == 'ghost'
+    assign classes = classes | append: ' pl-btn-ghost'
+  else
+    assign classes = classes | append: ' pl-btn-primary'
+  endif
+  if size == 'sm'
+    assign classes = classes | append: ' pl-btn-sm'
+  endif
+  if full_width
+    assign classes = classes | append: ' pl-btn-block'
+  endif
+-%}
+{%- if label != blank -%}
+  {%- if url != blank -%}
+    <a
+      href="{{ url }}"
+      class="{{ classes }}"
+      {%- if new_tab %} target="_blank" rel="noopener"{% endif %}
+    >
+      <span>{{ label }}</span>
+      {%- if icon != blank -%}{% render 'icon-svg', icon: icon %}{%- endif -%}
+    </a>
+  {%- else -%}
+    <button type="submit" class="{{ classes }}">
+      <span>{{ label }}</span>
+      {%- if icon != blank -%}{% render 'icon-svg', icon: icon %}{%- endif -%}
+    </button>
+  {%- endif -%}
+{%- endif -%}
